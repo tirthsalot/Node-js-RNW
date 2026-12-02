@@ -1,15 +1,28 @@
 import express from "express";
 import dotenv from "dotenv";
 import connectDB from "./config/db.js";
-import httpError from "./middleware/httpError.js"
-import authRoutes from "./routes/authRouter.js"
+
+import authRouter from "./routes/authRouter.js";
+import profileRoute from "./routes/profile.route.js";
+import passport from "./config/passport.js";
+
+import session from "express-session";
+import httpError from "./middleware/httpError.js";
 
 dotenv.config({path:"./.env"});
 const app = express();
 
-app.set("view engine","ejs")
+app.use(passport.initialize());
+app.use(session({
+  secret: process.env.SESSION_SECRET || "secret",
+  resave: false,
+  saveUninitialized: false,
+}));
+app.use(passport.session());
+
+app.set("view engine","ejs");
 app.use(express.json());
-app.use("/auth",authRoutes)
+app.use("/auth", authRouter);
 
 app.get("/",(req,res)=>{
 
