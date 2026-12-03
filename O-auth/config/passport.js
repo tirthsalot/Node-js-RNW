@@ -1,13 +1,10 @@
 import passport from "passport";
-
-import googlePassport from "passport-google-oauth20"; 
-
-import userModel from "../model/userModel.js";
+import googlePassport from "passport-google-oauth20";
 
 import dotenv from "dotenv";
+import User from "../model/userModel.js";
 
-
-dotenv.config({ path: "./.env"});
+dotenv.config({ path: "./.env" });
 
 const googleStrategy = googlePassport.Strategy;
 
@@ -20,35 +17,39 @@ passport.use(
     },
     async function (accessToken, refreshToken, profile, done) {
       try {
-        const alreadyUser = await userModel.findOne({ googleId: profile.id });
+        const alreadyUser = await User.findOne({ googleId: profile.id });
+
+        console.log("profile", profile);
 
         if (!alreadyUser) {
-          const newUser = await userModel.create({
+          const newUser = await User.create({
             googleId: profile.id,
             name: profile.displayName,
-            email: profile.emails[0]?.value,
+            email: profile.emails?.[0]?.value,
           });
-          done(null, newUser);
-        } else {
-          done(null, alreadyUser);
+
+          console.log(`OAuth user saved: ${newUser.email}`);
+          return done(null, newUser);
         }
+
+        return done(null, alreadyUser);
       } catch (error) {
-        console.log(error.message)
+        console.error("OAuth user save failed:", error.message);
+        return done(error, null);
       }
     },
   ),
 );
-
-passport.serializeUser((user,done)=>{
-  done(null,user.id);
+passport.serializeUser((user, done) => {
+  done(null, user.id);
 })
-passport.deserializeUser(async (id,done)=>{
+passport.deserializeUser(async (id, done) => {
   try {
-    
-    const user = await userModel.findById(id);
-    done(null,user);
+
+    const user = await User.findById(id);
+    done(null, user);
   } catch (error) {
-    done(error,null);
+    done(error, null);
   }
 })
 export default passport;
