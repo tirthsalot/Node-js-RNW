@@ -1,16 +1,15 @@
-import httpError from "./httpError.js";
+import HttpError from "./httpError.js";
 
 const checkAuth = (req, res, next) => {
     try {
         if (!req.user) {
-            return res.redirect("/");
+            return res.redirect("/auth/login");
         }
 
         next();
     } catch (error) {
-        next(new httpError(error.message, 500));
+        next(new HttpError(error.message, 5000));
     }
 };
 
-
-export default checkAuth
+export default checkAuth;
